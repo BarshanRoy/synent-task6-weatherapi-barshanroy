@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="WeatherNow is a responsive real-time weather application built using HTML, CSS, JavaScript, browser geolocation and the Open-Meteo API."
+    >
+
+    <meta name="author" content="Barshan Roy">
+
+    <title>WeatherNow | Live Weather</title>
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="weather-default">
+
+    <!-- =====================================================
+         BACKGROUND WEATHER ATMOSPHERE
+    ====================================================== -->
+
+    <div class="sky-background" aria-hidden="true">
+
+        <div class="sun-glow"></div>
+
+        <div class="cloud cloud-one">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="cloud cloud-two">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div
+            class="rain-container"
+            id="rainContainer"
+        ></div>
+
+        <div
+            class="snow-container"
+            id="snowContainer"
+        ></div>
+
+        <div class="fog-layer fog-one"></div>
+        <div class="fog-layer fog-two"></div>
+
+    </div>
+
+
+    <main class="weather-page">
+
+        <section class="weather-app">
+
+            <!-- =====================================================
+                 HEADER
+            ====================================================== -->
+
+            <header class="app-header">
+
+                <a
+                    href="#"
+                    class="brand"
+                    aria-label="WeatherNow home"
+                >
+
+                    <span class="brand-icon">
+                        <i
+                            class="fa-solid fa-cloud-sun"
+                            aria-hidden="true"
+                        ></i>
+                    </span>
+
+                    <span class="brand-name">
+                        Weather<span>Now</span>
+                    </span>
+
+                </a>
+
+
+                <div class="live-badge">
+
+                    <span></span>
+
+                    LIVE WEATHER
+
+                </div>
+
+            </header>
+
+
+            <!-- =====================================================
+                 SEARCH AREA
+            ====================================================== -->
+
+            <section class="search-section">
+
+                <div class="search-heading">
+
+                    <span class="eyebrow">
+                        WEATHER SEARCH
+                    </span>
+
+                    <h1>
+                        What's the weather like?
+                    </h1>
+
+                    <p>
+                        Search for any city or use your current location
+                        to view live weather conditions.
+                    </p>
+
+                </div>
+
+
+                <div class="search-row">
+
+                    <!-- City Input -->
+
+                    <div class="input-wrapper">
+
+                        <i
+                            class="fa-solid fa-location-dot"
+                            aria-hidden="true"
+                        ></i>
+
+                        <input
+                            type="text"
+                            id="cityInput"
+                            placeholder="Search city, e.g. Kolkata"
+                            autocomplete="off"
+                            aria-label="Enter city name"
+                        >
+
+                    </div>
+
+
+                    <!-- Search Button -->
+
+                    <button
+                        type="button"
+                        id="searchBtn"
+                        class="search-btn"
+                    >
+
+                        <i
+                            class="fa-solid fa-magnifying-glass"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span>
+                            Search
+                        </span>
+
+                    </button>
+
+
+                    <!-- Current Location Button -->
+
+                    <button
+                        type="button"
+                        id="currentLocationBtn"
+                        class="location-btn"
+                    >
+
+                        <i
+                            class="fa-solid fa-location-crosshairs"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span>
+                            Current Location
+                        </span>
+
+                    </button>
+
+                </div>
+
+
+                <p
+                    class="status-message"
+                    id="statusMessage"
+                    aria-live="polite"
+                ></p>
+
+            </section>
+
+
+            <!-- =====================================================
+                 WELCOME STATE
+            ====================================================== -->
+
+            <section
+                class="welcome-state"
+                id="welcomeState"
+            >
+
+                <div class="welcome-visual">
+
+                    <div class="welcome-sun"></div>
+
+                    <i
+                        class="fa-solid fa-cloud-sun"
+                        aria-hidden="true"
+                    ></i>
+
+                </div>
+
+
+                <span class="welcome-label">
+                    LIVE WEATHER
+                </span>
+
+                <h2>
+                    Discover the weather around you
+                </h2>
+
+                <p>
+                    Search for a city or allow location access to
+                    view your area's current weather.
+                </p>
+
+
+                <div class="example-cities">
+
+                    <button
+                        type="button"
+                        class="city-chip"
+                        data-city="Kolkata"
+                    >
+                        Kolkata
+                    </button>
+
+                    <button
+                        type="button"
+                        class="city-chip"
+                        data-city="Delhi"
+                    >
+                        Delhi
+                    </button>
+
+                    <button
+                        type="button"
+                        class="city-chip"
+                        data-city="Mumbai"
+                    >
+                        Mumbai
+                    </button>
+
+                    <button
+                        type="button"
+                        class="city-chip"
+                        data-city="London"
+                    >
+                        London
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================================
+                 LOADING STATE
+            ====================================================== -->
+
+            <section
+                class="loading-state hidden"
+                id="loadingState"
+            >
+
+                <div class="weather-loader">
+
+                    <div class="loader-sun"></div>
+
+                    <div class="loader-cloud">
+
+                        <i
+                            class="fa-solid fa-cloud"
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+                </div>
+
+
+                <h2>
+                    Checking the sky...
+                </h2>
+
+                <p id="loadingMessage">
+                    Fetching the latest weather information.
+                </p>
+
+            </section>
+
+
+            <!-- =====================================================
+                 ERROR STATE
+            ====================================================== -->
+
+            <section
+                class="error-state hidden"
+                id="errorState"
+            >
+
+                <span class="error-icon">
+
+                    <i
+                        class="fa-solid fa-location-dot"
+                        aria-hidden="true"
+                    ></i>
+
+                </span>
+
+                <h2>
+                    Unable to load weather
+                </h2>
+
+                <p id="errorMessage">
+                    Please try again.
+                </p>
+
+                <button
+                    type="button"
+                    class="try-again-btn"
+                    id="tryAgainBtn"
+                >
+                    Try Another City
+                </button>
+
+            </section>
+
+
+            <!-- =====================================================
+                 WEATHER RESULT
+            ====================================================== -->
+
+            <section
+                class="weather-result hidden"
+                id="weatherResult"
+            >
+
+                <!-- Scenic Weather Hero -->
+
+                <div class="weather-hero">
+
+                    <div
+                        class="hero-atmosphere"
+                        aria-hidden="true"
+                    >
+
+                        <div class="hero-sun"></div>
+
+                        <div class="hero-cloud hero-cloud-one">
+
+                            <i class="fa-solid fa-cloud"></i>
+
+                        </div>
+
+                        <div class="hero-cloud hero-cloud-two">
+
+                            <i class="fa-solid fa-cloud"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Location / Time -->
+
+                    <div class="weather-top">
+
+                        <div class="location-info">
+
+                            <div class="location-line">
+
+                                <i
+                                    class="fa-solid fa-location-dot"
+                                    aria-hidden="true"
+                                ></i>
+
+                                <span id="locationLabel">
+                                    CURRENT LOCATION
+                                </span>
+
+                            </div>
+
+
+                            <h2 id="cityName">
+                                Kolkata
+                            </h2>
+
+                            <p id="countryName">
+                                West Bengal, India
+                            </p>
+
+                        </div>
+
+
+                        <div class="current-time">
+
+                            <span id="currentDay">
+                                Thursday
+                            </span>
+
+                            <strong id="currentDate">
+                                13 August
+                            </strong>
+
+                            <small id="currentTime">
+                                12:30 PM
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Main Weather -->
+
+                    <div class="weather-center">
+
+                        <div
+                            class="main-weather-icon"
+                            id="weatherIcon"
+                        >
+
+                            <i
+                                class="fa-solid fa-cloud-sun"
+                                aria-hidden="true"
+                            ></i>
+
+                        </div>
+
+
+                        <div class="temperature-area">
+
+                            <div class="temperature">
+
+                                <span id="temperature">
+                                    30
+                                </span>
+
+                                <sup>
+                                    °C
+                                </sup>
+
+                            </div>
+
+
+                            <div class="condition-row">
+
+                                <span
+                                    class="condition-dot"
+                                    id="conditionDot"
+                                ></span>
+
+                                <p id="weatherCondition">
+                                    Partly Cloudy
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Weather Message -->
+
+                    <div class="weather-message">
+
+                        <i
+                            class="fa-solid fa-circle-info"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span id="weatherMessage">
+                            Current weather conditions for this location.
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     WEATHER DETAIL CARDS
+                ================================================== -->
+
+                <div class="weather-details">
+
+
+                    <article class="detail-card">
+
+                        <span class="detail-icon temperature-icon">
+
+                            <i
+                                class="fa-solid fa-temperature-half"
+                                aria-hidden="true"
+                            ></i>
+
+                        </span>
+
+                        <div>
+
+                            <p>
+                                Feels Like
+                            </p>
+
+                            <strong id="feelsLike">
+                                --°C
+                            </strong>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="detail-card">
+
+                        <span class="detail-icon humidity-icon">
+
+                            <i
+                                class="fa-solid fa-droplet"
+                                aria-hidden="true"
+                            ></i>
+
+                        </span>
+
+                        <div>
+
+                            <p>
+                                Humidity
+                            </p>
+
+                            <strong id="humidity">
+                                --%
+                            </strong>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="detail-card">
+
+                        <span class="detail-icon wind-icon">
+
+                            <i
+                                class="fa-solid fa-wind"
+                                aria-hidden="true"
+                            ></i>
+
+                        </span>
+
+                        <div>
+
+                            <p>
+                                Wind Speed
+                            </p>
+
+                            <strong id="windSpeed">
+                                -- km/h
+                            </strong>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="detail-card">
+
+                        <span class="detail-icon compass-icon">
+
+                            <i
+                                class="fa-solid fa-compass"
+                                aria-hidden="true"
+                            ></i>
+
+                        </span>
+
+                        <div>
+
+                            <p>
+                                Wind Direction
+                            </p>
+
+                            <strong id="windDirection">
+                                --
+                            </strong>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <!-- Weather Meta -->
+
+                <div class="weather-meta">
+
+                    <div>
+
+                        <i
+                            class="fa-solid fa-satellite-dish"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span>
+                            Live data from Open-Meteo
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <i
+                            class="fa-regular fa-clock"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span id="lastUpdated">
+                            Updated just now
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================================
+                 FOOTER
+            ====================================================== -->
+
+            <footer class="app-footer">
+
+                <p>
+                    WeatherNow • Real-time weather information
+                </p>
+
+                <p>
+                    Designed and developed by Barshan Roy
+                </p>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
